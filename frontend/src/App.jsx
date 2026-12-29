@@ -24,15 +24,29 @@ function App() {
     });
 
     const [editId, setEditId] = useState(null);
-
     const [message, setMessage] = useState("");
 
     // Load All Students
     const loadStudents = async () => {
         try {
             const data = await getStudents();
-            setStudents(data);
+
+            console.log("Backend response:", data);
+
+            let studentList = [];
+
+            if (Array.isArray(data)) {
+                studentList = data;
+            } else if (Array.isArray(data.students)) {
+                studentList = data.students;
+            } else if (Array.isArray(data.data)) {
+                studentList = data.data;
+            }
+
+            setStudents(studentList);
+
         } catch (error) {
+            console.error("Loading error:", error);
             setMessage("Unable to load students");
         }
     };
@@ -74,24 +88,17 @@ function App() {
             };
 
             if (editId) {
-
                 await updateStudent(editId, studentData);
-
                 setMessage("Student Updated Successfully");
-
             } else {
-
                 await addStudent(studentData);
-
                 setMessage("Student Added Successfully");
             }
 
             clearForm();
-
-            loadStudents();
+            await loadStudents();
 
         } catch (error) {
-
             setMessage(
                 error.response?.data?.message ||
                 "Operation Failed"
@@ -101,7 +108,6 @@ function App() {
 
     // Edit Student
     const handleEdit = (s) => {
-
         setStudent({
             studentId: s.studentId,
             name: s.name,
@@ -112,7 +118,6 @@ function App() {
         });
 
         setEditId(s._id);
-
         setMessage("");
     };
 
@@ -124,21 +129,16 @@ function App() {
         }
 
         try {
-
             await deleteStudent(id);
-
             setMessage("Student Deleted Successfully");
-
-            loadStudents();
+            await loadStudents();
 
         } catch (error) {
-
             setMessage("Delete Failed");
         }
     };
 
     return (
-
         <div className="container">
 
             <h1>Student Management System</h1>
@@ -225,7 +225,6 @@ function App() {
             <h2>Student Details</h2>
 
             <table>
-
                 <thead>
                     <tr>
                         <th>Student ID</th>
@@ -239,21 +238,13 @@ function App() {
                 </thead>
 
                 <tbody>
-
                     {students.length === 0 ? (
-
                         <tr>
-                            <td colSpan="7">
-                                No Students Found
-                            </td>
+                            <td colSpan="7">No Students Found</td>
                         </tr>
-
                     ) : (
-
                         students.map((s) => (
-
                             <tr key={s._id}>
-
                                 <td>{s.studentId}</td>
                                 <td>{s.name}</td>
                                 <td>{s.email}</td>
@@ -276,15 +267,10 @@ function App() {
                                         Delete
                                     </button>
                                 </td>
-
                             </tr>
-
                         ))
-
                     )}
-
                 </tbody>
-
             </table>
 
         </div>

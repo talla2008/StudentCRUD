@@ -1,10 +1,7 @@
 
-// File: frontend/src/services/studentService.js
-// This file communicates with the Express REST API using Axios.
-
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/students";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/students`;
 
 // Get All Students
 export const getStudents = async () => {
@@ -20,17 +17,12 @@ export const addStudent = async (student) => {
 
 // Update Student
 export const updateStudent = async (id, student) => {
-    const response = await axios.put(
-        `${API_URL}/${id}`,
-        student
-    );
+    const response = await axios.put(`${API_URL}/${id}`, student);
     return response.data;
 };
 
 // Delete Student
 export const deleteStudent = async (id) => {
-    const response = await axios.delete(
-        `${API_URL}/${id}`
-    );
+    const response = await axios.delete(`${API_URL}/${id}`);
     return response.data;
 };
